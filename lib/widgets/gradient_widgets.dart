@@ -3,28 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'focus_ring.dart';
 
-/// Kotak ikon berisi gradien merek dengan ikon putih.
-class GradientIconTile extends StatelessWidget {
-  const GradientIconTile({super.key, required this.ikon, this.size = 32});
-
-  final IconData ikon;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        gradient: AppColors.brandGradient(Theme.of(context).brightness),
-        borderRadius: BorderRadius.circular(size * 0.32),
-      ),
-      child: Icon(ikon, size: size * 0.56, color: Colors.white),
-    );
-  }
-}
-
 /// Tombol ikon bulat bergradien (mis. tombol tambah hobi).
 class GradientIconButton extends StatelessWidget {
   const GradientIconButton({

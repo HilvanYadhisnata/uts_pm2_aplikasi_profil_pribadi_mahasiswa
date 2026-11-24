@@ -15,6 +15,7 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -45,11 +46,13 @@ class ProfileHeader extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Card(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 14),
-            child: Column(
-              children: [
-                Row(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                child: Row(
                   children: [
                     Expanded(
                       child: Text('Status akademik', style: text.titleSmall),
@@ -57,31 +60,41 @@ class ProfileHeader extends StatelessWidget {
                     StatusButton(status: profile.status, onTap: onStatusTap),
                   ],
                 ),
-                const SizedBox(height: 8),
-                const Divider(),
-                const SizedBox(height: 12),
-                // Ringkasan angka (F2), sengaja sebaris dan tenang.
-                SizedBox(
-                  width: double.infinity,
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceEvenly,
-                    spacing: 16,
-                    runSpacing: 8,
+              ),
+              // Ringkasan angka (F2) sebagai pita bawah kartu: tint biru tipis
+              // memisahkannya dari baris status tanpa garis atau kartu baru.
+              ColoredBox(
+                color: scheme.primary.withValues(
+                  alpha: scheme.brightness == Brightness.dark ? 0.08 : 0.05,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      StatItem(
-                        nilai: '${profile.skill.length}',
-                        label: 'skill',
+                      Expanded(
+                        child: StatItem(
+                          nilai: '${profile.skill.length}',
+                          label: 'skill',
+                        ),
                       ),
-                      StatItem(nilai: '${profile.hobi.length}', label: 'hobi'),
-                      StatItem(
-                        nilai: '${profile.rataRataSkill.round()}%',
-                        label: 'rata-rata level',
+                      Expanded(
+                        child: StatItem(
+                          nilai: '${profile.hobi.length}',
+                          label: 'hobi',
+                        ),
+                      ),
+                      Expanded(
+                        child: StatItem(
+                          nilai: '${profile.rataRataSkill.round()}%',
+                          label: 'rata-rata level',
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],

@@ -10,6 +10,9 @@ class AppColors {
   static const teal = Color(0xFF0F8B8D);
   static const aqua = Color(0xFF7FB7BE);
 
+  /// Teal pekat: tepi KTM, kategori Web, penanda "Mahir" (6:1 di putih).
+  static const tealInk = Color(0xFF0F6E73);
+
   // Gelap (lebih terang agar kontras di latar gelap)
   static const blueDark = Color(0xFF8DB8E8);
   static const tealDark = Color(0xFF5CC8C2);
@@ -31,12 +34,30 @@ class AppColors {
   /// Gradien KTM: pekat agar teks putih tetap kontras.
   static List<Color> header(Brightness b) => _gelap(b)
       ? const [Color(0xFF0F1F33), Color(0xFF1B416E), Color(0xFF0D5B60)]
-      : const [Color(0xFF132A44), Color(0xFF1D4E89), Color(0xFF0F6E73)];
+      : const [Color(0xFF132A44), blue, tealInk];
 
   /// Cincin hobi: biru → teal → aqua.
   static List<Color> ring(Brightness b) => _gelap(b)
       ? const [blueDark, tealDark, aquaDark, blueDark]
       : const [blue, teal, aqua, blue];
+
+  /// Warna kategori skill: enam rona redup (tanpa ungu), kontras ≥ 4.5:1
+  /// di kartu terang dan gelap. Kategori lain → primary.
+  static Color kategori(String nama, Brightness b) {
+    final (terang, gelap) = switch (nama) {
+      'Mobile' => (blue, blueDark),
+      'Web' => (tealInk, tealDark),
+      'Data' => (const Color(0xFF8A6A1F), const Color(0xFFE0C27A)),
+      'Jaringan' => (const Color(0xFF3F7A4F), const Color(0xFF8FCB9E)),
+      'IT Support' => (const Color(0xFF9A4F2E), const Color(0xFFE6A383)),
+      'Desain' => (const Color(0xFF4A5D73), const Color(0xFFA9B8CA)),
+      _ => (blue, blueDark),
+    };
+    return _gelap(b) ? gelap : terang;
+  }
+
+  /// Penanda level "Mahir": teal pekat (6:1 di kartu terang).
+  static Color mahir(Brightness b) => _gelap(b) ? tealDark : tealInk;
 
   static LinearGradient brandGradient(Brightness b) => LinearGradient(
     colors: brand(b),
@@ -107,6 +128,9 @@ class AppTheme {
       fontSize: size,
       fontWeight: weight,
       height: height,
+      // Ruang baris dibagi rata atas-bawah; Plus Jakarta Sans berat di atas,
+      // jadi pembagian proporsional bawaan membuat teks tampak turun.
+      leadingDistribution: TextLeadingDistribution.even,
       color: color ?? scheme.onSurface,
     );
 

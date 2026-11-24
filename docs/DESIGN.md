@@ -177,3 +177,30 @@ Semua durasi menjadi nol saat "Hapus animasi" aktif di HP (`MediaQuery.disableAn
 | Ganti status | Warna badge berpindah 300 ms, label crossfade 200 ms |
 
 Diverifikasi dengan rekaman layar di HP (normal & animasi dimatikan) dan reviewer gerak independen.
+
+## Revisi 8: Judul section lebih tegas
+
+`SectionTitle` tanpa kotak ikon: judul `headlineSmall` (24/800), keterangan di bawahnya, lalu garis 2 px bergradien merek (biru baja → teal) yang memudar ke kanan, mengikuti tepi KTM. `GradientIconTile` dihapus karena tidak dipakai lagi.
+
+## Revisi 9: Warna kategori & level skill
+
+`AppColors.kategori()`: enam rona redup tanpa ungu, kontras ≥ 4.5:1 di kartu terang dan gelap. Dipakai di kotak ikon kartu skill dan titik di chip filter.
+
+| Kategori | Terang | Gelap |
+|----------|--------|-------|
+| Mobile | `#1D4E89` | `#8DB8E8` |
+| Web | `#0F6E73` | `#5CC8C2` |
+| Data | `#8A6A1F` | `#E0C27A` |
+| Jaringan | `#3F7A4F` | `#8FCB9E` |
+| IT Support | `#9A4F2E` | `#E6A383` |
+| Desain | `#4A5D73` | `#A9B8CA` |
+
+Skill "Mahir" mendapat tepi dan label teal (`AppColors.mahir()`, 6:1). Makna tetap juga tertulis (nama kategori, kata "Mahir"), jadi tidak bergantung pada warna saja.
+
+## Revisi 10: Lebih tenang
+
+| Temuan | Perbaikan |
+|--------|-----------|
+| Judul section (Revisi 8) terasa kasar | 24/800 → 20/700; garis 2 px → 1 px, opasitas 60%→0, memudar di 75% lebar |
+| Ringkasan angka di bawah status tidak rapi (garis pemisah, jarak tidak rata) | Garis pemisah dihapus; tiga kolom sama lebar: angka (digit tabular) di atas label kecil, rata tengah |
+| Teks kontak turun dari tengah | Label + nilai satu kolom di `ListTile.title`; `leadingDistribution: even` di seluruh skala tipe; nilai kontak memakai digit tabular |

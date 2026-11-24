@@ -15,6 +15,9 @@ class SkillItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final b = Theme.of(context).brightness;
+    final warna = AppColors.kategori(skill.kategori, b);
+    final mahir = skill.mahir;
 
     return Semantics(
       label: '${skill.nama}, ${skill.predikat}, level ${skill.level} persen',
@@ -22,7 +25,13 @@ class SkillItem extends StatelessWidget {
       child: Card(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.item),
-          side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+          // Skill "Mahir" ditandai tepi teal; sisanya garis netral.
+          side: mahir
+              ? BorderSide(
+                  color: AppColors.mahir(b).withValues(alpha: 0.7),
+                  width: 1.5,
+                )
+              : BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
         ),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -37,10 +46,10 @@ class SkillItem extends StatelessWidget {
                     height: 36,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: 0.10),
+                      color: warna.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: FaIcon(skill.ikon, size: 17, color: scheme.primary),
+                    child: FaIcon(skill.ikon, size: 17, color: warna),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -63,7 +72,15 @@ class SkillItem extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(skill.predikat, style: text.labelSmall),
+                        child: Text(
+                          skill.predikat,
+                          style: mahir
+                              ? text.labelSmall?.copyWith(
+                                  color: AppColors.mahir(b),
+                                  fontWeight: FontWeight.w800,
+                                )
+                              : text.labelSmall,
+                        ),
                       ),
                       Text(
                         '${skill.level}',

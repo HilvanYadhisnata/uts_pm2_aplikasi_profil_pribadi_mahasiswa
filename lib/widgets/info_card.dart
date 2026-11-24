@@ -47,14 +47,25 @@ class InfoCard extends StatelessWidget {
           child: ikon,
         ),
       ),
-      title: Text(label, style: text.labelMedium),
-      subtitle: Semantics(
+      // Label + nilai dalam satu kolom sebagai title: ListTile memusatkannya
+      // vertikal (mode subtitle memakai baseline tetap, teks jadi turun).
+      title: Semantics(
         hint: aksiLabel,
-        child: Text(
-          nilai,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: text.bodyLarge,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: text.labelMedium),
+            Text(
+              nilai,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              // Angka lebar sama (seperti NIM di KTM): nomor HP tampak rata.
+              style: text.bodyLarge?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
         ),
       ),
       trailing: onSalin == null

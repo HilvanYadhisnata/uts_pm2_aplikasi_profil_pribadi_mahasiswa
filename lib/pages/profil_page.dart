@@ -300,7 +300,6 @@ class _ProfilPageState extends State<ProfilPage> {
       children: [
         const SectionTitle(
           judul: 'Kontak',
-          ikon: Icons.contact_page_rounded,
           keterangan: 'Ketuk untuk menghubungi',
         ),
         Card(
@@ -338,7 +337,6 @@ class _ProfilPageState extends State<ProfilPage> {
       children: [
         SectionTitle(
           judul: 'Hobi',
-          ikon: Icons.favorite_rounded,
           keterangan: profile.hobi.isEmpty
               ? 'Belum ada hobi. Ketuk Tambah untuk mengisi.'
               : 'Ketuk hobi untuk menghapus',
@@ -386,7 +384,6 @@ class _ProfilPageState extends State<ProfilPage> {
       children: [
         const SectionTitle(
           judul: 'Skill',
-          ikon: Icons.bolt_rounded,
           keterangan: 'Diurutkan dari yang paling dikuasai',
         ),
         // Chip kategori dalam satu baris yang bisa digeser; tepi kanan memudar
@@ -405,6 +402,10 @@ class _ProfilPageState extends State<ProfilPage> {
               children: [
                 for (final k in profile.kategoriSkill)
                   ChoiceChip(
+                    // Titik warna kategori = warna ikon di kartu skill-nya.
+                    avatar: k == Profile.kategoriSemua
+                        ? null
+                        : _TitikKategori(kategori: k),
                     label: Text(k),
                     selected: k == _kategori,
                     onSelected: (_) => setState(() => _kategori = k),
@@ -482,6 +483,27 @@ class _ProfilPageState extends State<ProfilPage> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Titik kecil berwarna kategori di chip filter.
+class _TitikKategori extends StatelessWidget {
+  const _TitikKategori({required this.kategori});
+
+  final String kategori;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.kategori(kategori, Theme.of(context).brightness),
+        ),
+      ),
     );
   }
 }

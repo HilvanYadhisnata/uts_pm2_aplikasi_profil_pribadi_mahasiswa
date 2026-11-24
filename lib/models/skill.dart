@@ -17,9 +17,12 @@ class Skill {
   /// Level dalam bentuk 0.0–1.0 untuk progress bar.
   double get persen => level / 100;
 
+  /// Level tinggi (≥ 85): satu-satunya sumber aturan "Mahir".
+  bool get mahir => level >= 85;
+
   /// Predikat teks berdasarkan level.
   String get predikat {
-    if (level >= 85) return 'Mahir';
+    if (mahir) return 'Mahir';
     if (level >= 70) return 'Menengah';
     return 'Dasar';
   }

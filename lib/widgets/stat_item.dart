@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Satu angka ringkasan sebaris, mis. "12 skill".
-/// Sengaja tenang: angka tebal + label redup, tanpa gradien.
+/// Satu angka ringkasan: angka (digit selebar sama, seperti NIM di KTM)
+/// di atas label kecil, rata tengah dalam kolomnya.
 class StatItem extends StatelessWidget {
   const StatItem({super.key, required this.nilai, required this.label});
 
@@ -13,21 +13,17 @@ class StatItem extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return MergeSemantics(
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
         children: [
           Text(
             nilai,
-            style: text.titleSmall?.copyWith(
+            style: text.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(width: 4),
-          // Flexible: label boleh turun baris saat teks diperbesar (WCAG 1.4.4).
-          Flexible(child: Text(label, style: text.labelMedium)),
+          Text(label, textAlign: TextAlign.center, style: text.labelSmall),
         ],
       ),
     );

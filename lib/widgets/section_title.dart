@@ -1,46 +1,56 @@
 import 'package:flutter/material.dart';
 
-import 'gradient_widgets.dart';
+import '../theme/app_theme.dart';
 
-/// Judul tiap bagian (Kontak, Hobi, Skill) dengan keterangan dan aksi opsional.
+/// Judul tiap bagian (Kontak, Hobi, Skill): judul besar, keterangan tenang,
+/// lalu garis tipis bergradien merek — bahasa yang sama dengan tepi KTM.
 class SectionTitle extends StatelessWidget {
-  const SectionTitle({
-    super.key,
-    required this.judul,
-    required this.ikon,
-    this.keterangan,
-    this.aksi,
-  });
+  const SectionTitle({super.key, required this.judul, this.keterangan});
 
   final String judul;
-  final IconData ikon;
   final String? keterangan;
-  final Widget? aksi;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final warna = AppColors.brand(Theme.of(context).brightness);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
+      // Lebih lega di atas judul daripada di bawahnya.
+      padding: const EdgeInsets.only(top: 8, bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GradientIconTile(ikon: ikon),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(judul, style: text.titleMedium),
-                ),
-                if (keterangan != null)
-                  Text(keterangan!, style: text.bodySmall),
-              ],
+          Semantics(
+            header: true,
+            // 20/700: tegas tapi tidak berat (24/800 terasa kasar).
+            child: Text(
+              judul,
+              style: text.headlineSmall?.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-          ?aksi,
+          if (keterangan != null) ...[
+            const SizedBox(height: 2),
+            Text(keterangan!, style: text.bodySmall),
+          ],
+          const SizedBox(height: 10),
+          // Garis merek tipis: biru baja → teal, memudar lebih cepat.
+          Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  warna[0].withValues(alpha: 0.6),
+                  warna[1].withValues(alpha: 0.4),
+                  warna[1].withValues(alpha: 0),
+                ],
+                stops: const [0, 0.3, 0.75],
+              ),
+            ),
+          ),
         ],
       ),
     );
