@@ -9,8 +9,9 @@ import 'focus_ring.dart';
 
 /// Item hobi: ikon di dalam cincin gradien + label.
 ///
-/// Hapus lewat tiga jalur (WCAG 2.1.1 & 4.1.2):
-/// - sentuh: tekan lama,
+/// Hapus lewat empat jalur (WCAG 2.1.1 & 4.1.2):
+/// - sentuh: ketuk → menu "Hapus",
+/// - sentuh cepat: tekan lama,
 /// - keyboard: fokus lalu tombol Delete / Backspace,
 /// - pembaca layar: aksi "Hapus hobi" (atau ketuk dua kali dan tahan).
 class HobbyItem extends StatelessWidget {
@@ -18,6 +19,45 @@ class HobbyItem extends StatelessWidget {
 
   final Hobi hobi;
   final VoidCallback? onHapus;
+
+  /// Menu kecil tepat di bawah item, berisi aksi "Hapus".
+  Future<void> _menu(BuildContext context) async {
+    final kotak = context.findRenderObject()! as RenderBox;
+    final overlay =
+        Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final kiriAtas = kotak.localToGlobal(
+      Offset(0, kotak.size.height),
+      ancestor: overlay,
+    );
+    final pilih = await showMenu<bool>(
+      context: context,
+      position: RelativeRect.fromRect(
+        kiriAtas & const Size(1, 1),
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        PopupMenuItem(
+          value: true,
+          child: Row(
+            children: [
+              Icon(
+                Icons.delete_outline_rounded,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Text(
+                  'Hapus ${hobi.nama}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    if (pilih == true) onHapus?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +68,8 @@ class HobbyItem extends StatelessWidget {
     return Semantics(
       container: true,
       label: 'Hobi ${hobi.nama}',
-      hint: onHapus == null ? null : 'Tekan lama untuk menghapus',
+      hint: onHapus == null ? null : 'Ketuk untuk opsi hapus',
+      onTap: onHapus == null ? null : () => _menu(context),
       onLongPress: onHapus,
       customSemanticsActions: onHapus == null
           ? null
@@ -46,6 +87,7 @@ class HobbyItem extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.item),
           ),
           child: InkWell(
+            onTap: onHapus == null ? null : () => _menu(context),
             onLongPress: onHapus,
             borderRadius: BorderRadius.circular(AppRadius.item),
             child: SizedBox(

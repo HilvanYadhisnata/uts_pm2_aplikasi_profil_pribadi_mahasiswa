@@ -46,7 +46,7 @@ class SkillItem extends StatelessWidget {
                   Expanded(
                     child: Text(
                       skill.nama,
-                      maxLines: 2,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: text.titleSmall?.copyWith(height: 1.2),
                     ),
@@ -58,7 +58,23 @@ class SkillItem extends StatelessWidget {
                 children: [
                   GradientBar(nilai: skill.persen),
                   const SizedBox(height: 6),
-                  Text(skill.predikat, style: text.labelSmall),
+                  // Predikat + angka level: angka membedakan skill yang
+                  // predikatnya sama.
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(skill.predikat, style: text.labelSmall),
+                      ),
+                      Text(
+                        '${skill.level}',
+                        style: text.labelSmall?.copyWith(
+                          color: scheme.onSurface,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ],

@@ -49,9 +49,20 @@ class AppColors {
 class AppRadius {
   AppRadius._();
 
-  static const double header = 28;
   static const double group = 20;
   static const double item = 16;
+}
+
+/// Durasi & kurva gerak. Nol saat "Hapus animasi" aktif di pengaturan HP.
+class AppMotion {
+  AppMotion._();
+
+  static const Duration cepat = Duration(milliseconds: 200);
+  static const Duration sedang = Duration(milliseconds: 300);
+  static const Curve kurva = Curves.easeOutCubic;
+
+  static Duration durasi(BuildContext context, Duration d) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;
 }
 
 /// ThemeData global untuk mode terang dan gelap.

@@ -1,19 +1,29 @@
 import 'package:flutter/material.dart';
 
-/// Satu baris kontak (ListTile) di dalam kartu kontak. Ketuk untuk menyalin.
+/// Satu baris kontak (ListTile) di dalam kartu kontak.
+///
+/// Ketuk baris → [onTap] (membuka aplikasi email / WhatsApp).
+/// Tombol salin di kanan → [onSalin], area sentuh 48 dp.
 class InfoCard extends StatelessWidget {
   const InfoCard({
     super.key,
     required this.ikon,
     required this.label,
     required this.nilai,
+    this.aksiLabel,
     this.onTap,
+    this.onSalin,
   });
 
-  final IconData ikon;
+  /// Ikon (Icon atau FaIcon); warna dan ukuran diatur di sini lewat IconTheme.
+  final Widget ikon;
   final String label;
   final String nilai;
+
+  /// Nama aksi ketuk untuk pembaca layar, mis. "Kirim email".
+  final String? aksiLabel;
   final VoidCallback? onTap;
+  final VoidCallback? onSalin;
 
   @override
   Widget build(BuildContext context) {
@@ -23,28 +33,36 @@ class InfoCard extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       minTileHeight: 64,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      contentPadding: const EdgeInsets.only(left: 16, right: 4),
       leading: Container(
         width: 40,
         height: 40,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: scheme.primary.withValues(alpha: 0.10),
           shape: BoxShape.circle,
         ),
-        child: Icon(ikon, color: scheme.primary, size: 20),
+        child: IconTheme(
+          data: IconThemeData(color: scheme.primary, size: 20),
+          child: ikon,
+        ),
       ),
       title: Text(label, style: text.labelMedium),
-      subtitle: Text(
-        nilai,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: text.bodyLarge,
+      subtitle: Semantics(
+        hint: aksiLabel,
+        child: Text(
+          nilai,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: text.bodyLarge,
+        ),
       ),
-      trailing: onTap == null
+      trailing: onSalin == null
           ? null
-          : Tooltip(
-              message: 'Salin $label',
-              child: Icon(
+          : IconButton(
+              tooltip: 'Salin $label',
+              onPressed: onSalin,
+              icon: Icon(
                 Icons.copy_rounded,
                 size: 20,
                 color: scheme.onSurfaceVariant,

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../cubit/profile_cubit.dart';
 import '../models/profile.dart';
+import '../theme/app_theme.dart';
 import '../widgets/aurora_background.dart';
 import '../widgets/gradient_widgets.dart';
 import '../widgets/hobby_item.dart';
@@ -46,20 +49,53 @@ class _ProfilPageState extends State<ProfilPage> {
   double get _skalaTeks => MediaQuery.textScalerOf(context).scale(16) / 16;
 
   /// NIM dan jurusan sudah tampil di header, jadi kontak cukup email & telepon.
-  List<({IconData ikon, String label, String nilai, String salin})>
+  /// Ketuk baris membuka aplikasinya; tombol di kanan menyalin.
+  List<
+    ({
+      Widget ikon,
+      String label,
+      String nilai,
+      String salin,
+      String aksi,
+      Uri uri,
+    })
+  >
   _daftarKontak(Profile p) => [
-    (ikon: Icons.email_rounded, label: 'Email', nilai: p.email, salin: p.email),
     (
-      ikon: Icons.phone_rounded,
-      label: 'Telepon',
+      ikon: const Icon(Icons.email_rounded),
+      label: 'Email',
+      nilai: p.email,
+      salin: p.email,
+      aksi: 'Kirim email',
+      uri: Uri(scheme: 'mailto', path: p.email),
+    ),
+    (
+      ikon: const FaIcon(FontAwesomeIcons.whatsapp),
+      label: 'WhatsApp',
       nilai: p.teleponFormat,
       salin: p.telepon,
+      aksi: 'Chat WhatsApp',
+      uri: Uri.https('wa.me', '/${p.teleponWa}'),
     ),
   ];
 
   void _salin(String label, String nilai) {
     Clipboard.setData(ClipboardData(text: nilai));
     _tampilPesan('$label disalin');
+  }
+
+  /// Buka aplikasi kontak; jika aplikasinya tidak ada, salin sebagai gantinya.
+  Future<void> _hubungi(Uri uri, String label, String salin) async {
+    var terbuka = false;
+    try {
+      terbuka = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      terbuka = false;
+    }
+    if (!terbuka && mounted) {
+      Clipboard.setData(ClipboardData(text: salin));
+      _tampilPesan('Aplikasi $label tidak ditemukan, jadi $label disalin.');
+    }
   }
 
   void _tampilPesan(String pesan, {SnackBarAction? aksi}) {
@@ -113,18 +149,22 @@ class _ProfilPageState extends State<ProfilPage> {
   Future<void> _tambahHobi() async {
     // Controller dimiliki dialog itu sendiri dan dibuang saat dialog benar-benar
     // lepas dari layar (setelah animasi tutup), bukan saat Future selesai.
+    final sudahAda = context
+        .read<ProfileCubit>()
+        .state
+        .hobi
+        .map((h) => h.nama.toLowerCase())
+        .toSet();
     final nama = await showDialog<String>(
       context: context,
-      builder: (_) => const _DialogTambahHobi(),
+      builder: (_) => _DialogTambahHobi(sudahAda: sudahAda),
     );
     if (nama == null || !mounted) return;
 
-    final berhasil = context.read<ProfileCubit>().tambahHobi(nama);
-    _tampilPesan(
-      berhasil
-          ? '${nama.trim()} ditambahkan'
-          : 'Hobi tidak ditambahkan: nama kosong atau sudah ada di daftar.',
-    );
+    // Dialog sudah memvalidasi; Cubit tetap memeriksa ulang.
+    if (context.read<ProfileCubit>().tambahHobi(nama)) {
+      _tampilPesan('${nama.trim()} ditambahkan');
+    }
   }
 
   /// Hapus berdasarkan nama dari state terbaru; pemicu ganda aman diabaikan.
@@ -196,14 +236,16 @@ class _ProfilPageState extends State<ProfilPage> {
                   ];
 
                   if (lebar) {
-                    return Center(
+                    // Rata atas: konten pendek tidak melayang di tengah layar.
+                    return Align(
+                      alignment: Alignment.topCenter,
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1200),
+                        constraints: const BoxConstraints(maxWidth: 1180),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(
-                              width: 380,
+                              width: 440,
                               child: SingleChildScrollView(
                                 padding: const EdgeInsets.fromLTRB(
                                   24,
@@ -259,7 +301,7 @@ class _ProfilPageState extends State<ProfilPage> {
         const SectionTitle(
           judul: 'Kontak',
           ikon: Icons.contact_page_rounded,
-          keterangan: 'Ketuk untuk menyalin',
+          keterangan: 'Ketuk untuk menghubungi',
         ),
         Card(
           clipBehavior: Clip.antiAlias,
@@ -277,7 +319,9 @@ class _ProfilPageState extends State<ProfilPage> {
                     ikon: k.ikon,
                     label: k.label,
                     nilai: k.nilai,
-                    onTap: () => _salin(k.label, k.salin),
+                    aksiLabel: k.aksi,
+                    onTap: () => _hubungi(k.uri, k.label, k.salin),
+                    onSalin: () => _salin(k.label, k.salin),
                   ),
                 ],
               );
@@ -296,38 +340,34 @@ class _ProfilPageState extends State<ProfilPage> {
           judul: 'Hobi',
           ikon: Icons.favorite_rounded,
           keterangan: profile.hobi.isEmpty
-              ? null
-              : 'Tekan lama hobi untuk menghapus',
-          aksi: GradientIconButton(
-            ikon: Icons.add_rounded,
-            tooltip: 'Tambah hobi',
-            onPressed: _tambahHobi,
-          ),
+              ? 'Belum ada hobi. Ketuk Tambah untuk mengisi.'
+              : 'Ketuk hobi untuk menghapus',
         ),
         SizedBox(
           // Tinggi mengikuti skala teks agar label tidak terpotong (WCAG 1.4.4).
           height: 70 + 26 * _skalaTeks,
-          child: profile.hobi.isEmpty
-              ? Center(
-                  child: Text(
-                    'Belum ada hobi. Ketuk + untuk menambah.',
-                    style: Theme.of(context).textTheme.bodySmall,
+          // Item terakhir selalu tombol "Tambah", sejajar dengan hobi lain.
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: profile.hobi.length + 1,
+            itemBuilder: (context, i) {
+              if (i == profile.hobi.length) {
+                return _TambahHobiItem(onPressed: _tambahHobi);
+              }
+              final hobi = profile.hobi[i];
+              // Key per nama: hanya hobi yang baru masuk yang beranimasi.
+              return _Muncul(
+                key: ValueKey(hobi.nama),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: HobbyItem(
+                    hobi: hobi,
+                    onHapus: () => _hapusHobi(hobi.nama),
                   ),
-                )
-              : ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: profile.hobi.length,
-                  itemBuilder: (context, i) {
-                    final hobi = profile.hobi[i];
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: HobbyItem(
-                        hobi: hobi,
-                        onHapus: () => _hapusHobi(hobi.nama),
-                      ),
-                    );
-                  },
                 ),
+              );
+            },
+          ),
         ),
       ],
     );
@@ -349,63 +389,168 @@ class _ProfilPageState extends State<ProfilPage> {
           ikon: Icons.bolt_rounded,
           keterangan: 'Diurutkan dari yang paling dikuasai',
         ),
-        // Chip kategori dalam satu baris yang bisa digeser.
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            spacing: 8,
-            children: [
-              for (final k in profile.kategoriSkill)
-                ChoiceChip(
-                  label: Text(k),
-                  selected: k == _kategori,
-                  onSelected: (_) => setState(() => _kategori = k),
-                ),
-            ],
+        // Chip kategori dalam satu baris yang bisa digeser; tepi kanan memudar
+        // sebagai tanda masih ada chip lain di luar layar.
+        ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => LinearGradient(
+            colors: const [Colors.black, Colors.black, Colors.transparent],
+            stops: [0, 1 - 32 / rect.width, 1],
+          ).createShader(rect),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(right: 32),
+            child: Row(
+              spacing: 8,
+              children: [
+                for (final k in profile.kategoriSkill)
+                  ChoiceChip(
+                    label: Text(k),
+                    selected: k == _kategori,
+                    onSelected: (_) => setState(() => _kategori = k),
+                  ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 14),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          // Jumlah kolom menyesuaikan lebar layar secara otomatis.
-          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 220,
-            // Tinggi kartu ikut membesar saat teks diperbesar (WCAG 1.4.4).
-            mainAxisExtent: 48 + 64 * _skalaTeks,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
+        // Ganti kategori → fade-through: grid lama hilang cepat, baru grid baru
+        // masuk. Tinggi (termasuk tombol "Tampilkan semua") berubah sekali,
+        // halus, mengikuti grid baru — tanpa lompatan scroll.
+        AnimatedSize(
+          duration: AppMotion.durasi(context, AppMotion.sedang),
+          // Kurva standar M3: geseran ±300 dp mulai dari diam, tidak melompat.
+          curve: Easing.standard,
+          alignment: Alignment.topCenter,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AnimatedSwitcher(
+                duration: AppMotion.durasi(context, AppMotion.sedang),
+                reverseDuration: AppMotion.durasi(
+                  context,
+                  const Duration(milliseconds: 90),
+                ),
+                switchInCurve: const Interval(0.3, 1, curve: AppMotion.kurva),
+                // Grid lama diposisikan absolut: ukuran mengikuti grid baru saja.
+                layoutBuilder: (current, previous) => Stack(
+                  // Tanpa klip: baris lama memudar, lalu dipotong oleh AnimatedSize.
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.topCenter,
+                  children: [
+                    for (final p in previous)
+                      Positioned(top: 0, left: 0, right: 0, child: p),
+                    ?current,
+                  ],
+                ),
+                child: GridView.builder(
+                  key: ValueKey(_kategori),
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  // Jumlah kolom menyesuaikan lebar layar secara otomatis.
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 250,
+                    // Tinggi kartu ikut membesar saat teks diperbesar (WCAG 1.4.4).
+                    mainAxisExtent: 30 + 92 * _skalaTeks,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemCount: skills.length,
+                  itemBuilder: (context, i) => SkillItem(skill: skills[i]),
+                ),
+              ),
+              if (terpotong || bisaDiringkas) ...[
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => setState(() => _semuaSkill = !_semuaSkill),
+                    icon: Icon(
+                      terpotong
+                          ? Icons.expand_more_rounded
+                          : Icons.expand_less_rounded,
+                    ),
+                    label: Text(
+                      terpotong
+                          ? 'Tampilkan semua (${semua.length})'
+                          : 'Tampilkan lebih sedikit',
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
-          itemCount: skills.length,
-          itemBuilder: (context, i) => SkillItem(skill: skills[i]),
         ),
-        if (terpotong || bisaDiringkas) ...[
-          const SizedBox(height: 8),
-          Center(
-            child: TextButton.icon(
-              onPressed: () => setState(() => _semuaSkill = !_semuaSkill),
-              icon: Icon(
-                terpotong
-                    ? Icons.expand_more_rounded
-                    : Icons.expand_less_rounded,
-              ),
-              label: Text(
-                terpotong
-                    ? 'Tampilkan semua (${semua.length})'
-                    : 'Tampilkan lebih sedikit',
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
 }
 
+/// Masuk sekali saat pertama dibangun: memudar dan membesar sedikit.
+class _Muncul extends StatelessWidget {
+  const _Muncul({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: AppMotion.durasi(context, const Duration(milliseconds: 260)),
+      curve: AppMotion.kurva,
+      child: child,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.scale(scale: 0.9 + 0.1 * t, child: child),
+      ),
+    );
+  }
+}
+
+/// Item "Tambah" di ujung daftar hobi, sejajar dengan item hobi lain.
+class _TambahHobiItem extends StatelessWidget {
+  const _TambahHobiItem({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: 80,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(5),
+            child: GradientIconButton(
+              ikon: Icons.add_rounded,
+              tooltip: 'Tambah hobi',
+              onPressed: onPressed,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ExcludeSemantics(
+            child: Text(
+              'Tambah',
+              maxLines: 1,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Dialog "Tambah hobi" yang memiliki dan membuang controller-nya sendiri.
+/// Nama divalidasi langsung di dalam dialog, jadi isian tidak hilang.
 class _DialogTambahHobi extends StatefulWidget {
-  const _DialogTambahHobi();
+  const _DialogTambahHobi({required this.sudahAda});
+
+  /// Nama hobi yang sudah ada (huruf kecil).
+  final Set<String> sudahAda;
 
   @override
   State<_DialogTambahHobi> createState() => _DialogTambahHobiState();
@@ -414,10 +559,18 @@ class _DialogTambahHobi extends StatefulWidget {
 class _DialogTambahHobiState extends State<_DialogTambahHobi> {
   final _controller = TextEditingController();
 
+  String get _nama => _controller.text.trim();
+  bool get _duplikat => widget.sudahAda.contains(_nama.toLowerCase());
+  bool get _valid => _nama.isNotEmpty && !_duplikat;
+
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _simpan() {
+    if (_valid) Navigator.pop(context, _nama);
   }
 
   @override
@@ -428,12 +581,14 @@ class _DialogTambahHobiState extends State<_DialogTambahHobi> {
         controller: _controller,
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           labelText: 'Nama hobi',
           hintText: 'Contoh: Bersepeda',
-          border: OutlineInputBorder(),
+          border: const OutlineInputBorder(),
+          errorText: _duplikat ? '$_nama sudah ada di daftar hobi' : null,
         ),
-        onSubmitted: (v) => Navigator.pop(context, v),
+        onChanged: (_) => setState(() {}),
+        onSubmitted: (_) => _simpan(),
       ),
       actions: [
         TextButton(
@@ -441,7 +596,7 @@ class _DialogTambahHobiState extends State<_DialogTambahHobi> {
           child: const Text('Batal'),
         ),
         FilledButton(
-          onPressed: () => Navigator.pop(context, _controller.text),
+          onPressed: _valid ? _simpan : null,
           child: const Text('Tambah'),
         ),
       ],

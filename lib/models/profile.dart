@@ -57,6 +57,12 @@ class Profile {
     return '${digit.substring(0, 4)} ${digit.substring(4, 8)} ${digit.substring(8)}';
   }
 
+  /// Nomor untuk tautan wa.me: 0812… → 62812… (tanpa tanda +).
+  String get teleponWa {
+    final digit = telepon.replaceAll(RegExp(r'\D'), '');
+    return digit.startsWith('0') ? '62${digit.substring(1)}' : digit;
+  }
+
   /// Rata-rata level seluruh skill (0 jika belum ada skill).
   double get rataRataSkill {
     if (skill.isEmpty) return 0;

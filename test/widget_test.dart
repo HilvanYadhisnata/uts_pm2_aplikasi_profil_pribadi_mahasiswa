@@ -11,6 +11,7 @@ void main() {
     test('fungsi tampil data', () {
       expect(profilAwal.inisial, isNotEmpty);
       expect(profilAwal.teleponFormat, '0812 3456 7890');
+      expect(profilAwal.teleponWa, '6281234567890');
       expect(profilAwal.skillTerbaik!.nama, 'IT Support (PC & Printer)');
       expect(profilAwal.kategoriSkill.first, Profile.kategoriSemua);
       expect(

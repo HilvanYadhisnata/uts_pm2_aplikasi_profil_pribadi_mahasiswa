@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/status_mahasiswa.dart';
+import '../theme/app_theme.dart';
 import 'focus_ring.dart';
 
 /// Tombol status mahasiswa: ikon + label + ▾, area sentuh minimal 48 dp.
@@ -27,33 +28,49 @@ class StatusButton extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       child: FocusRing(
-        child: Material(
-          color: status.warna.withValues(alpha: 0.12),
-          shape: StadiumBorder(
-            side: BorderSide(color: status.warna.withValues(alpha: 0.45)),
+        // Warna tint & tepi berpindah halus saat status berganti.
+        child: AnimatedContainer(
+          duration: AppMotion.durasi(context, AppMotion.sedang),
+          curve: AppMotion.kurva,
+          decoration: ShapeDecoration(
+            color: status.warna.withValues(alpha: 0.12),
+            shape: StadiumBorder(
+              side: BorderSide(color: status.warna.withValues(alpha: 0.45)),
+            ),
           ),
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(status.ikon, size: 18, color: warnaTeks),
-                    const SizedBox(width: 8),
-                    Text(
-                      status.label,
-                      style: text.labelLarge?.copyWith(
-                        color: warnaTeks,
-                        fontWeight: FontWeight.w700,
-                      ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.durasi(context, AppMotion.cepat),
+                    child: Row(
+                      key: ValueKey(status),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(status.ikon, size: 18, color: warnaTeks),
+                        const SizedBox(width: 8),
+                        Text(
+                          status.label,
+                          style: text.labelLarge?.copyWith(
+                            color: warnaTeks,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.expand_more_rounded,
+                          size: 20,
+                          color: warnaTeks,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 4),
-                    Icon(Icons.expand_more_rounded, size: 20, color: warnaTeks),
-                  ],
+                  ),
                 ),
               ),
             ),

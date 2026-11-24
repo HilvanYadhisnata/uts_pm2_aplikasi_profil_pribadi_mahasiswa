@@ -46,7 +46,7 @@ class ProfileHeader extends StatelessWidget {
         const SizedBox(height: 18),
         Card(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 12, 16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 14),
             child: Column(
               children: [
                 Row(
@@ -57,31 +57,25 @@ class ProfileHeader extends StatelessWidget {
                     StatusButton(status: profile.status, onTap: onStatusTap),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 const Divider(),
-                const SizedBox(height: 14),
-                IntrinsicHeight(
-                  child: Row(
+                const SizedBox(height: 12),
+                // Ringkasan angka (F2), sengaja sebaris dan tenang.
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceEvenly,
+                    spacing: 16,
+                    runSpacing: 8,
                     children: [
-                      Expanded(
-                        child: StatItem(
-                          nilai: '${profile.skill.length}',
-                          label: 'Skill',
-                        ),
+                      StatItem(
+                        nilai: '${profile.skill.length}',
+                        label: 'skill',
                       ),
-                      const VerticalDivider(),
-                      Expanded(
-                        child: StatItem(
-                          nilai: '${profile.hobi.length}',
-                          label: 'Hobi',
-                        ),
-                      ),
-                      const VerticalDivider(),
-                      Expanded(
-                        child: StatItem(
-                          nilai: '${profile.rataRataSkill.round()}%',
-                          label: 'Rata-rata skill',
-                        ),
+                      StatItem(nilai: '${profile.hobi.length}', label: 'hobi'),
+                      StatItem(
+                        nilai: '${profile.rataRataSkill.round()}%',
+                        label: 'rata-rata level',
                       ),
                     ],
                   ),

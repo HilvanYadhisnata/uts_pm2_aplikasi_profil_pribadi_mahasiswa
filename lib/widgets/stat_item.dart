@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'gradient_widgets.dart';
-
-/// Satu angka ringkasan (mis. "12 Skill"), angkanya bergradien.
+/// Satu angka ringkasan sebaris, mis. "12 skill".
+/// Sengaja tenang: angka tebal + label redup, tanpa gradien.
 class StatItem extends StatelessWidget {
   const StatItem({super.key, required this.nilai, required this.label});
 
@@ -13,15 +12,24 @@ class StatItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    // Tanpa Expanded: tata letak (lebar) ditentukan oleh pemanggil.
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        GradientText(nilai, style: text.headlineSmall),
-        const SizedBox(height: 2),
-        Text(label, textAlign: TextAlign.center, style: text.labelMedium),
-      ],
+    return MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(
+            nilai,
+            style: text.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(width: 4),
+          // Flexible: label boleh turun baris saat teks diperbesar (WCAG 1.4.4).
+          Flexible(child: Text(label, style: text.labelMedium)),
+        ],
+      ),
     );
   }
 }

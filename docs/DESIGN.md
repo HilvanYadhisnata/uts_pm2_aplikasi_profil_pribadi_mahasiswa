@@ -152,3 +152,28 @@ Item hobi juga mendapat aksi `onLongPress` dan aksi kustom "Hapus hobi" untuk Ta
 
 Catatan: scan otomatis `textContrastGuideline` lulus meski warna status gagal — kontras dihitung
 ulang manual dengan rumus WCAG.
+
+## Revisi 6: Design Critique (skor 26/40)
+
+| Temuan | Perbaikan |
+|--------|-----------|
+| Kontak hanya bisa disalin (tugas T2 "kirim WA" butuh salin → pindah aplikasi) | Ketuk baris membuka email (`mailto:`) / WhatsApp (`wa.me`) lewat `url_launcher`; tombol salin 48 dp tetap ada; jika aplikasi tidak ada, otomatis disalin |
+| Desktop: konten melayang di tengah, KTM kecil | `Align(topCenter)`, kolom KTM 380 → 440 px, lebar maks 1180 px |
+| Kartu statistik mengulang info & angka gradien | Ringkasan sebaris tenang ("12 skill · 3 hobi · 74% rata-rata level"), tanpa `GradientText` |
+| Skill: predikat sama semua, nama terpotong, 4 kolom sempit | Angka level di samping predikat, nama sampai 3 baris, grid maks 250 px per kolom, tepi chip memudar sebagai tanda bisa digeser |
+| Tambah hobi divalidasi setelah dialog tertutup | Validasi langsung di dialog (`errorText` duplikat, tombol Tambah nonaktif saat kosong) |
+| Hapus hobi hanya tekan lama | Ketuk hobi → menu "Hapus …" (tekan lama, Delete, dan aksi TalkBack tetap ada) |
+| Tombol + terpisah jauh dari daftar | Item "Tambah" di ujung daftar hobi |
+
+## Revisi 7: Gerak (motion)
+
+Token di `AppMotion` (`lib/theme/app_theme.dart`): cepat 200 ms, sedang 300 ms, kurva `easeOutCubic`.
+Semua durasi menjadi nol saat "Hapus animasi" aktif di HP (`MediaQuery.disableAnimations`).
+
+| Perubahan | Gerak |
+|-----------|-------|
+| Ganti kategori skill | Fade-through Material: grid lama hilang 90 ms, grid baru masuk mulai 30% dari 300 ms; tinggi grid + tombol "Tampilkan semua" berubah sekali dengan `Easing.standard` |
+| Hobi baru / dipulihkan | Memudar + membesar 0,9 → 1 dalam 260 ms |
+| Ganti status | Warna badge berpindah 300 ms, label crossfade 200 ms |
+
+Diverifikasi dengan rekaman layar di HP (normal & animasi dimatikan) dan reviewer gerak independen.

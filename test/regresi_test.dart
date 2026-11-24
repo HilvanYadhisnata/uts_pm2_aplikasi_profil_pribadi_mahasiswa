@@ -54,7 +54,7 @@ void main() {
       await tester.tap(find.byTooltip('Tambah hobi'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Bersepeda');
-      await tester.tap(find.text('Tambah'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Tambah'));
       // Pompa frame demi frame selama animasi tutup dialog.
       for (var i = 0; i < 30; i++) {
         await tester.pump(const Duration(milliseconds: 16));
@@ -92,4 +92,20 @@ void main() {
       ]);
     },
   );
+
+  testWidgets('#3 dialog menolak nama hobi duplikat tanpa menutup', (
+    tester,
+  ) async {
+    await _buka(tester);
+    await tester.tap(find.byTooltip('Tambah hobi'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'futsal');
+    await tester.pump();
+
+    expect(find.text('futsal sudah ada di daftar hobi'), findsOneWidget);
+    final tombol = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Tambah'),
+    );
+    expect(tombol.onPressed, isNull);
+  });
 }

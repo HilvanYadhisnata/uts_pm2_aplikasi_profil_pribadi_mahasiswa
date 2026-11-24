@@ -117,21 +117,3 @@ class GradientBar extends StatelessWidget {
     );
   }
 }
-
-/// Teks dengan isian gradien merek (dipakai hemat: angka statistik).
-class GradientText extends StatelessWidget {
-  const GradientText(this.teks, {super.key, this.style});
-
-  final String teks;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final b = Theme.of(context).brightness;
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (rect) => AppColors.brandGradient(b).createShader(rect),
-      child: Text(teks, style: style),
-    );
-  }
-}
