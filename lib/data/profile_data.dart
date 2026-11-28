@@ -2,15 +2,15 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../models/profile.dart';
 
-/// Data profil contoh (dummy) untuk repositori publik.
+/// Nama asli; NIM, email, telepon, dan bio adalah data contoh (dummy).
 /// Ganti dengan data asli sebelum dipakai. Level skill adalah perkiraan.
 /// Foto: null → tampil inisial. Untuk memakai logo UTB,
 /// ganti `foto` ke 'assets/images/logo_utb.png' dan tambahkan `fotoLogo: true`.
 const Profile profilAwal = Profile(
-  nama: 'Budi Santoso',
+  nama: 'Hilvan Yadhisnata',
   nim: '24552010001',
   jurusan: 'Teknik Informatika',
-  email: 'budi.santoso@example.com',
+  email: 'hilvan.yadhisnata@example.com',
   telepon: '081234567890',
   bio:
       'Mahasiswa Teknik Informatika Universitas Teknologi Bandung yang fokus '

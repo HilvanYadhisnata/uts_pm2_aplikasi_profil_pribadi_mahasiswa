@@ -55,7 +55,7 @@ The profile is built around an interactive 3D Kartu Tanda Mahasiswa (KTM): you d
 
 ## Brand Commitments
 
-- Identity in the repo is dummy data (Budi Santoso, NIM 24552010001), Teknik Informatika, Universitas Teknologi Bandung. The UTB logo is at `assets/images/logo_utb.png`.
+- Name is real (Hilvan Yadhisnata); NIM, email and phone are dummy data (NIM 24552010001), Teknik Informatika, Universitas Teknologi Bandung. The UTB logo is at `assets/images/logo_utb.png`.
 - Interface language is Bahasa Indonesia.
 
 ## Evidence on Hand
