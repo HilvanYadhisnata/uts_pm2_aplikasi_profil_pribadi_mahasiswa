@@ -4,7 +4,7 @@ import '../models/profile.dart';
 
 /// Nama asli; NIM, email, telepon, dan bio adalah data contoh (dummy).
 /// Ganti dengan data asli sebelum dipakai. Level skill adalah perkiraan.
-/// Foto: null → tampil inisial. Untuk memakai logo UTB,
+/// Foto: gambar Sagittarius A* (3:4). Untuk memakai logo UTB,
 /// ganti `foto` ke 'assets/images/logo_utb.png' dan tambahkan `fotoLogo: true`.
 const Profile profilAwal = Profile(
   nama: 'Hilvan Yadhisnata',
@@ -12,6 +12,7 @@ const Profile profilAwal = Profile(
   jurusan: 'Teknik Informatika',
   email: 'hilvan.yadhisnata@example.com',
   telepon: '081234567890',
+  foto: 'assets/images/profile.jpg',
   bio:
       'Mahasiswa Teknik Informatika Universitas Teknologi Bandung yang fokus '
       'pada pengembangan aplikasi mobile. Aktif di organisasi kampus dan '
