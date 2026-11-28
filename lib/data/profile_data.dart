@@ -57,7 +57,7 @@ const Profile profilAwal = Profile(
       ikon: FontAwesomeIcons.database,
     ),
     Skill(
-      nama: 'Firebase Authentication',
+      nama: 'Firebase Auth',
       kategori: 'Data',
       level: 65,
       ikon: FontAwesomeIcons.fire,

@@ -57,8 +57,9 @@ class InfoCard extends StatelessWidget {
           children: [
             Text(label, style: text.labelMedium),
             Text(
-              nilai,
-              maxLines: 1,
+              // Spasi lebar-nol setelah @: email panjang patah di situ, bukan di tengah kata.
+              nilai.replaceAll('@', '@​'),
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               // Angka lebar sama (seperti NIM di KTM): nomor HP tampak rata.
               style: text.bodyLarge?.copyWith(
